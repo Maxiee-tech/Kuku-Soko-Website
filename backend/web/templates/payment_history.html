@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Payment History</h2>
+{% if payments %}
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Order #</th>
+      <th>Product</th>
+      <th>Amount</th>
+      <th>Status</th>
+      <th>MPESA Receipt</th>
+      <th>Date</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for payment in payments %}
+    <tr>
+      <td>{{ payment.order.id }}</td>
+      <td>{{ payment.order.product.name }}</td>
+      <td>Ksh {{ payment.amount }}</td>
+      <td>
+        {% if payment.status == 'paid' %}
+          <span class="badge bg-success">{{ payment.status|title }}</span>
+        {% elif payment.status == 'failed' %}
+          <span class="badge bg-danger">{{ payment.status|title }}</span>
+        {% else %}
+          <span class="badge bg-warning">{{ payment.status|title }}</span>
+        {% endif %}
+      </td>
+      <td>{{ payment.mpesa_receipt|default:'-' }}</td>
+      <td>{{ payment.created_at|date:'Y-m-d H:i' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No payment records found.</p>
+{% endif %}
+{% endblock %}

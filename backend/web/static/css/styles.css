@@ -1,0 +1,53 @@
+.topbar .topbar-group > *:not(:last-child) {
+	border-right: 1px solid #fff;
+	padding-right: 1rem;
+	margin-right: 1rem;
+}
+.topbar {
+	background: #000 !important;
+	color: #fff !important;
+}
+.topbar a, .topbar i, .topbar span {
+	color: #fff !important;
+}
+.footer.bg-light {
+	background-color: #ffd942 !important;
+}
+.btn-view-details {
+	background-color: #ffe066;
+	border-color: #ffe066;
+	color: #212529;
+}
+.btn-view-details:hover, .btn-view-details:focus {
+	background-color: #40c4f8;
+	border-color: #40c4f8;
+	color: #fff;
+}
+.product-info-up {
+	margin-top: -2.5rem;
+}
+.product-clip {
+	clip-path: polygon(0 0, 100% 0, 100% 75%, 100% 100%, 55% 100%, 43% 89%, 0 89%);
+	-webkit-clip-path: polygon(0 0, 100% 0, 100% 75%, 100% 100%, 55% 100%, 43% 89%, 0 89%);
+	object-fit: cover;
+}
+.navbar .navbar-nav.ms-auto .nav-link:hover {
+	background-color: #87ceeb;
+	border-radius: 0.5rem;
+	color: #212529;
+}
+.navbar .nav-link {
+	font-weight: bold;
+}
+body { background: #f8fafc; }
+.navbar-brand { font-weight: bold; }
+ .kuku-logo {
+	 width: 8%;
+	 height: 8%;
+	 aspect-ratio: 1 / 1;
+	 border-radius: 50%;
+     box-shadow: 0 0 0 4px #00b7ff, 0 2px 8px rgba(0,0,0,0.08);
+ }
+.navbar {
+    background-color: #ffe066 !important;
+}

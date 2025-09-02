@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>My Dashboard</h2>
+<div class="card mb-4">
+  <div class="card-body">
+    <h5 class="card-title">Welcome, {{ user.username }}!</h5>
+    <p class="card-text"><strong>Email:</strong> {{ user.email }}<br>
+      <strong>Phone:</strong> {{ user.phone }}<br>
+      <strong>Location:</strong> {{ user.location }}<br>
+      <strong>Account Type:</strong> {{ user.user_type|title }}</p>
+  </div>
+</div>
+{% if user.user_type == 'buyer' %}
+  <h4>My Orders</h4>
+  <ul class="list-group mb-4">
+    {% for order in orders %}
+      <li class="list-group-item">
+        {{ order.product.name }} ({{ order.quantity }}) - {{ order.status|title }}
+      </li>
+    {% empty %}
+      <li class="list-group-item">No orders yet.</li>
+    {% endfor %}
+  </ul>
+{% elif user.user_type == 'supplier' %}
+  <h4>My Products</h4>
+  <ul class="list-group mb-4">
+    {% for product in products %}
+      <li class="list-group-item">
+        {{ product.name }} - Ksh {{ product.price }} ({{ product.category }})
+      </li>
+    {% empty %}
+      <li class="list-group-item">No products yet.</li>
+    {% endfor %}
+  </ul>
+{% endif %}
+{% endblock %}

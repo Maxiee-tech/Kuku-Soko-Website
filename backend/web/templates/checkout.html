@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+{% load humanize %}
+{% block content %}
+<h2>Checkout</h2>
+{% if cart_items %}
+<form method="post" action="/checkout/">
+  {% csrf_token %}
+  <table class="table table-bordered">
+    <thead>
+      <tr>
+        <th>Product</th>
+        <th>Price</th>
+        <th>Quantity</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for item in cart_items %}
+      <tr>
+        <td>{{ item.product.name }}</td>
+  <td>Ksh {{ item.product.price|floatformat:2|intcomma }}</td>
+        <td>{{ item.quantity }}</td>
+  <td>Ksh {{ item.total|floatformat:2|intcomma }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <div class="mb-3">
+    <label for="delivery_option" class="form-label">Delivery Option</label>
+    <select name="delivery_option" id="delivery_option" class="form-select">
+      <option value="pickup">Pickup</option>
+      <option value="delivery">Delivery</option>
+    </select>
+  </div>
+  <div class="mb-3">
+    <label for="phone" class="form-label">Phone Number (MPESA)</label>
+    <input type="text" name="phone" id="phone" class="form-control" placeholder="e.g. 2547XXXXXXXX" required>
+  </div>
+  <div class="text-end">
+  <h4>Grand Total: Ksh {{ cart_total|floatformat:2|intcomma }}</h4>
+    <button type="button" id="mpesa-pay-btn" class="btn btn-success">Place Order & Pay with MPESA</button>
+    <div style="margin-bottom: 2.5rem;"></div>
+  </div>
+</form>
+<div id="mpesa-status"></div>
+<script>
+document.getElementById('mpesa-pay-btn').onclick = function() {
+  var phone = document.getElementById('phone').value;
+  // Get raw cart_total for backend, display formatted for user
+  var amountRaw = '{{ cart_total }}';
+  var amount = parseInt(amountRaw, 10);
+  var csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+  var statusDiv = document.getElementById('mpesa-status');
+  if (isNaN(amount) || amount < 1) {
+    statusDiv.innerHTML = '<div class="alert alert-danger mt-3">Invalid or too low amount. Please check your cart.</div>';
+    return;
+  }
+  statusDiv.innerHTML = 'Processing payment...';
+  fetch('/mpesa/stkpush/', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/x-www-form-urlencoded',
+      'X-CSRFToken': csrfToken
+    },
+    body: 'phone=' + encodeURIComponent(phone) + '&amount=' + encodeURIComponent(amount)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      statusDiv.innerHTML = '<div class="alert alert-success mt-3">' + data.message + '</div>';
+      if (data.order_id) {
+        // Poll payment status every 3 seconds
+        var pollCount = 0;
+        var pollInterval = setInterval(function() {
+          fetch('/payment/status/' + data.order_id + '/')
+            .then(resp => resp.json())
+            .then(statusData => {
+              if (statusData.status === 'paid') {
+                clearInterval(pollInterval);
+                statusDiv.innerHTML = '<div class="alert alert-success mt-3">Payment received! Thank you for your order.</div>';
+              } else if (statusData.status === 'failed') {
+                clearInterval(pollInterval);
+                statusDiv.innerHTML = '<div class="alert alert-danger mt-3">Payment failed. Please try again.</div>';
+              }
+            });
+          pollCount++;
+          if (pollCount > 20) { // stop after 1 minute
+            clearInterval(pollInterval);
+            statusDiv.innerHTML += '<div class="alert alert-warning mt-3">Payment confirmation timed out. Please check your MPESA app.</div>';
+          }
+        }, 3000);
+      }
+    } else {
+      statusDiv.innerHTML = '<div class="alert alert-danger mt-3">' + data.message + '</div>';
+    }
+  })
+  .catch(() => {
+    statusDiv.innerHTML = '<div class="alert alert-danger mt-3">Failed to initiate payment.</div>';
+  });
+};
+</script>
+{% elif success %}
+  <div class="alert alert-success">Order placed successfully!</div>
+  {% if new_orders %}
+    <h4>Pay for your order(s):</h4>
+    <ul>
+    {% for order in new_orders %}
+      <li>
+        Order #{{ order.id }} - Ksh {{ order.product.price|floatformat:2 }} x {{ order.quantity }} = Ksh {{ order.product.price|floatformat:2|add:order.quantity|floatformat:2 }}
+        <form method="post" action="/checkout/pay/{{ order.id }}/" style="display:inline;">
+          {% csrf_token %}
+          <button type="submit" class="btn btn-success btn-sm">Pay with MPESA</button>
+        </form>
+      </li>
+    {% endfor %}
+    </ul>
+  {% endif %}
+  {% if payment_status %}
+    {% if payment_status == 'success' %}
+      <div class="alert alert-success mt-3">{{ payment_message }}</div>
+    {% else %}
+      <div class="alert alert-danger mt-3">{{ payment_message }}</div>
+    {% endif %}
+  {% endif %}
+{% else %}
+<p>Your cart is empty.</p>
+{% endif %}
+{% endblock %}

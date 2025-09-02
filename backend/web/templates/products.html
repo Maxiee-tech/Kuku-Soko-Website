@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Available Products</h2>
+<form method="get" class="row g-3 mb-4">
+    <div class="col-md-4">
+        <label for="category" class="form-label">Category</label>
+        <select name="category" id="category" class="form-select">
+            <option value="">All</option>
+            {% for value, label in categories %}
+                <option value="{{ value }}" {% if value == selected_category %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4">
+        <label for="supplier" class="form-label">Supplier</label>
+        <select name="supplier" id="supplier" class="form-select">
+            <option value="">All</option>
+            {% for supplier in suppliers %}
+                <option value="{{ supplier.id }}" {% if supplier.id|stringformat:'s' == selected_supplier %}selected{% endif %}>{{ supplier.farm_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-4 align-self-end">
+        <button type="submit" class="btn btn-primary">Filter</button>
+    </div>
+</form>
+<div class="row">
+    {% for product in products %}
+    <div class="col-md-4 mb-4">
+        <div class="card h-100">
+            <img src="{{ product.photo.url }}" class="card-img-top product-clip" alt="{{ product.name }}" onerror="this.src='https://via.placeholder.com/300x200?text=No+Image'">
+            <div class="card-body">
+                <div class="product-info-up">
+                    <h5 class="card-title">{{ product.name }}</h5>
+                    <p class="card-text">Ksh {{ product.price }}<br>{{ product.category }}</p>
+                    <a href="/products/{{ product.id }}/" class="btn btn-outline-primary btn-view-details">View Details</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <p>No products available.</p>
+    {% endfor %}
+</div>
+{% endblock %}

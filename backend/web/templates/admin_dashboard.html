@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+{% block content %}
+<h2>Admin Dashboard</h2>
+<div class="row mb-4">
+  <div class="col-md-4">
+    <div class="card text-bg-primary mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Total Sales</h5>
+        <p class="card-text fs-4">Ksh {{ total_sales|default:0 }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-success mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Suppliers</h5>
+        <p class="card-text fs-4">{{ supplier_count|default:0 }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="card text-bg-info mb-3">
+      <div class="card-body">
+        <h5 class="card-title">Active Users</h5>
+        <p class="card-text fs-4">{{ active_user_count|default:0 }}</p>
+      </div>
+    </div>
+  </div>
+</div>
+<h4>Recent Orders</h4>
+{% if orders %}
+<table class="table table-bordered">
+  <thead>
+    <tr>
+      <th>Order #</th>
+      <th>Product</th>
+      <th>Buyer</th>
+      <th>Supplier</th>
+      <th>Quantity</th>
+      <th>Status</th>
+      <th>Placed On</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for order in orders %}
+    <tr>
+      <td>{{ order.id }}</td>
+      <td>{{ order.product.name }}</td>
+      <td>{{ order.buyer.username }}</td>
+      <td>{{ order.product.supplier.farm_name }}</td>
+      <td>{{ order.quantity }}</td>
+      <td>{{ order.status|title }}</td>
+      <td>{{ order.created_at|date:'Y-m-d H:i' }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>No recent orders.</p>
+{% endif %}
+{% endblock %}
